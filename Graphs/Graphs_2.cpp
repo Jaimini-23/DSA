@@ -165,6 +165,7 @@ vector<int> dijkstra(int n, vector<vector<int>> adj[], int s) {             // D
         int dis = pq.top().first;
         int node = pq.top().second;
         pq.pop();
+        if(dis > dist[node]) continue;
 
         for(auto it: adj[node]) {
             int edgeWeight = it[1];
@@ -252,6 +253,76 @@ vector<int> shortestPath(int n, int m, vector<vector<int>>& edges) {
     reverse(path.begin(), path.end());     // Reverse to get source-to-destination order
 
     return path;
+}
+
+
+int shortestPath_Maze(vector<vector<int>> &grid, pair<int,int> source, pair<int,int> destination) {
+    queue<pair<int,pair<int,int>>> q;        // BFS is sufficient here; Dijkstra is not needed because every valid move has an equal cost of 1.
+    int n = grid.size();
+    int m = grid[0].size();
+    vector<vector<int>> dist(n, vector<int>(m,1e9));
+    dist[source.first][source.second] = 0;
+    q.push({0,{source.first,source.second}});
+
+    int delRow[] = {-1, 0 , 1, 0};
+    int delCol[] = {0, 1, 0, -1};
+    while(!q.empty()) {
+        auto it = q.front();
+        q.pop();
+        int dis = it.first;
+        int row = it.second.first;
+        int col = it.second.second;
+
+        for(int i = 0; i < 4; i++) {
+            int newr = row + delRow[i];
+            int newc = col + delCol[i];
+
+            if(newr >= 0 && newr < n && newc >= 0 && newc < m
+                && grid[newr][newc] == 1 && dis + 1 < dist[newr][newc]) {
+                    
+                    dist[newr][newc] = dis + 1;
+                    if(newr == destination.first && newc == destination.second) return dis + 1;
+                    q.push({dis + 1, {newr, newc}});
+                }
+        }
+    }
+    return -1;
+}
+
+
+int minimumEffort(vector<vector<int>> &heights) {
+    priority_queue<pair<int,pair<int,int>>, vector<pair<int,pair<int,int>>>, greater<pair<int,pair<int,int>>>> pq;
+    int n = heights.size();
+    int m = heights[0].size();
+    vector<vector<int>> dist(n, vector<int> (m, 1e9));
+    dist[0][0] = 0;
+    pq.push({0,{0,0}});
+
+    while(!pq.empty()) {
+        auto it =  pq.top();
+        pq.pop();
+        int diff = it.first;
+        int row = it.second.first;
+        int col = it.second.second;
+        if(row == n - 1 && col == m - 1) return diff;
+
+        for(int delRow = -1; delRow <= 1; delRow++) {
+            for(int delCol = -1; delCol <= 1; delCol++) {
+
+                int nrow = row + delRow;
+                int ncol = col + delCol;
+                if(nrow >= 0 && nrow < n && ncol >= 0 && ncol < m) {
+
+                    int newEffort = max(diff,(abs(heights[row][col] - heights[nrow][ncol])));
+                    if(newEffort < dist[nrow][ncol]) {
+                        dist[nrow][ncol] = newEffort;
+                        pq.push({newEffort,{nrow,ncol}});
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 
