@@ -430,7 +430,7 @@ int countPaths_withShortestDistance(int n, vector<vector<int>> &roads) {
 // Works on Directed Graph, represent each undirected edge as two directed edges so that Bellman-Ford can process it.
 // If there is no reachable negative-weight cycle, all shortest distances should now be finalized. Now perform one extra iteration (Nth iteration). If we can still reduce a distance, it means a reachable negative-weight cycle exists.
 vector<int> bellmonFord(int V, vector<vector<int>> &edges, int s) {
-    // TC: V * E
+    // TC: O(V * E)
     vector<int> dist(V, 1e9);
     dist[s] = 0;
     for(int i = 0; i < V-1; i++) {
@@ -492,6 +492,44 @@ void floydWarshall(vector<vector<int>> &matrix) {
     }
 }
 
+
+int findCity(int n, int m, vector<vector<int>> &edges, int threshold) {
+    
+}
+
+
+int prims(int v, vector<pair<int,int>> adj[]) {
+    // number of edges in mst = v - 1
+    // TC: O(ElogE) and SC: O(V + E)
+    // min-heap: {wt,node,parent} 
+    priority_queue<vector<int>, vector<vector<int>>, greater<vector<int>>> pq;
+    int sum = 0;
+    pq.push({0,0,-1});
+
+    vector<int> vis(v,0);
+    vector<pair<int,int>> mst;
+
+    while(!pq.empty()) {
+        auto it = pq.top();
+        pq.pop();
+        int wt = it[0];
+        int node = it[1];
+        int parent = it[2];
+
+        if(vis[node] == 1) continue;
+        vis[node] = 1;
+        sum += wt;
+        if(parent != -1) mst.push_back({parent,node});
+
+        for(auto it: adj[node]) {
+            int adjNode = it.first;
+            int adjWt = it.second;
+
+            if(!vis[adjNode]) pq.push({adjWt,adjNode,node});
+        }
+    }
+    return sum;
+}
 
 
 
