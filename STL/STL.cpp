@@ -263,6 +263,8 @@ void priority_queues() {
     // Special type of queue where the largest element gets highest priority by default.
     // Priority queue stores elements in sorted priority order, not insertion order.
     
+    // priority_queue<DataType, Container, Comparator> pq;
+    
     // Maximum Heap
     // priority_queue<int> pq;
     // pq.push(5);    // {5}
