@@ -611,5 +611,42 @@ int kruskalAlgo(int v, vector<vector<int>> adj[]) {                          // 
 }
 
 
+int numProvinces(vector<vector<int>> adj, int v) {     // using disjoint set
+    DisjointSet ds(v);
+    for(int i = 0; i < v; i++) {
+        for(int j = 0; j < v ; j++) {
+            if(adj[i][j] == 1) {
+                ds.unionBySize(i, j);
+            }
+        }
+    }
+    int cnt = 0;
+    for(int i = 0; i< v; i++) {
+        if(ds.findUPar(i) == i) cnt++;
+    }
+    return cnt;
+}
+
+
+int noOfOperations(int n, vector<vector<int>> &edge) {               // Minimum Operations to Make Network Connected using Disjoint Set
+    DisjointSet ds(n);
+    int cntExtras = 0;
+    for(auto it : edge) {
+        int u = it[0];
+        int v = it[1];
+        if(ds.findUPar(u) == ds.findUPar(v)) cntExtras++;
+        else ds.unionBySize(u, v);
+    }
+
+    int cntComp = 0;
+    for(int i = 0; i < n; i++) {
+        if(ds.findUPar(i) == i) cntComp++;        // can use ds.parent[i] == i, make sure parent is in public in class
+    }
+    int ans = cntComp - 1;
+    if(cntExtras >= ans) return ans;
+    return -1;
+}
+
+
 
 
