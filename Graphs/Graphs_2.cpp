@@ -648,5 +648,78 @@ int noOfOperations(int n, vector<vector<int>> &edge) {               // Minimum 
 }
 
 
+vector<vector<string>> accountsMerge(vector<vector<string>> &details) {
+    int n = details.size();
+    DisjointSet ds(n);
+    unordered_map<string, int> mapMailNode;
+    for(int i = 0; i < n; i++) {
+        for(int j = 1; j < details[i].size(); j++) {
+            string mail = details[i][j];
+            if(mapMailNode.find(mail) == mapMailNode.end()) mapMailNode[mail] = i;
+            else ds.unionBySize(i, mapMailNode[mail]);
+        }
+    }
+
+    vector<vector<string>> mergeMail(n);
+    for(auto it : mapMailNode) {
+        string mail = it.first;
+        int node = ds.findUPar(it.second);
+        mergeMail[node].push_back(mail);
+    }
+
+    vector<vector<string>> ans;
+    for(int i = 0; i < n; i++) {
+        if(mergeMail[i].size() == 0) continue;
+        sort(mergeMail[i].begin(),mergeMail[i].end());
+        vector<string> temp;
+        temp.push_back(details[i][0]);
+        for(auto it : mergeMail[i]) temp.push_back(it);
+        ans.push_back(temp);
+    }
+    return ans;
+}
+
+
+vector<int> noOfIslands(int n, int m, vector<vector<int>> &operators) {
+    DisjointSet ds(n * m);
+    int vis[n][m];
+    memset(vis, 0, sizeof vis);
+    int cnt = 0;
+    vector<int> ans;
+    for(auto it: operators) {
+        int row = it[0];
+        int col = it[1];
+        if(vis[row][col] == 1) {
+            ans.push_back(cnt);
+            continue;
+        }
+        vis[row][col] = 1;
+        cnt++;
+        // row - 1, col
+        // row, col + 1
+        // row + 1, col
+        // row, col - 1
+        int dr[] = {-1,0,1,0};
+        int dc[] = {0,1,0,-1};
+        for(int ind = 0; ind < 4; ind++) {
+            int adjr = row + dr[ind];
+            int adjc = col + dc[ind];
+            if(adjr >= 0 && adjr < n && adjc >= 0 && adjc < m) {
+                if(vis[adjr][adjc] == 1) {
+                    int nodeNo = row * m + col;
+                    int adjNodeNo = adjr * m + adjc;
+                    if(ds.findUPar(nodeNo) != ds.findUPar(adjNodeNo)) {
+                        cnt--;
+                        ds.unionBySize(nodeNo, adjNodeNo);
+                    }
+                }
+            }
+        }
+        ans.push_back(cnt);
+    }
+    return ans;
+}
+
+
 
 
