@@ -534,8 +534,9 @@ int prims(int v, vector<pair<int,int>> adj[]) {
 
 class DisjointSet {
     vector<int> rank, parent;
-    vector<int> size;
+    // vector<int> size;
 public:
+    vector<int> size;         // for use in question further
     DisjointSet(int n) {
         rank.resize(n + 1, 0);
         parent.resize(n + 1, 0);
@@ -718,6 +719,81 @@ vector<int> noOfIslands(int n, int m, vector<vector<int>> &operators) {
         ans.push_back(cnt);
     }
     return ans;
+}
+
+
+int makingLargestIsland(vector<vector<int>> &grid) {
+    int n = grid.size();
+    DisjointSet ds(n * n);
+    // Step 1
+    for(int row = 0; row < n; row++) {
+        for(int col = 0; col < n; col ++) {
+            if(grid[row][col] == 0) continue;
+            int dr[] = {0, 1, 0, -1};
+            int dc[] = {1, 0, -1, 0};
+            for(int ind = 0; ind < 4; ind++) {
+                int newr = row + dr[ind];
+                int newc = col + dc[ind];
+                if(newr >= 0 && newr < n && newc >= 0 && newc < n && grid[newr][newc] == 1) {
+                    int nodeNo = row * n + col;
+                    int adjNodeNo = newr * n + newc;
+                    ds.unionBySize(nodeNo, adjNodeNo);
+                }
+            }
+        }
+    }
+    // step 2
+    int mx = 0;
+    for(int row = 0; row < n; row++) {
+        for(int col = 0; col < n; col ++) {
+            if(grid[row][col] == 1) continue;
+            int dr[] = {0, 1, 0, -1};
+            int dc[] = {1, 0, -1, 0};
+            set<int> components;
+            for(int ind = 0; ind < 4; ind++) {
+                int newr = row + dr[ind];
+                int newc = col + dc[ind];
+                if(newr >= 0 && newr < n && newc >= 0 && newc < n && grid[newr][newc] == 1) {
+                    components.insert(ds.findUPar(newr * n + newc));
+                }
+            }
+            int sizeTotal = 0;
+            for(auto it : components) {
+                sizeTotal += ds.size[it];
+            }
+            mx = max(mx, sizeTotal + 1);
+        }
+    }
+    for(int cellNo = 0; cellNo < n * n; cellNo++) {        // if gris involves all 1's only ( no zeroes)
+        mx = max(mx, ds.size[ds.findUPar(cellNo)]);
+    }
+    return mx;
+}
+
+
+int maxRemove(vector<vector<int>> &stones, int n) {
+    // Max stones removed = n - no of connected components
+    int maxRow = 0;
+    int maxCol = 0;
+    for(auto it: stones) {
+        maxRow = max(maxRow, it[0]);
+        maxCol = max(maxCol, it[1]);
+    }
+    DisjointSet ds(maxRow + maxCol + 1);
+    unordered_map<int, int> stoneNodes;
+    for(auto it : stones) {
+        int nodeRow = it[0];
+        int nodeCol = it[1] + maxRow + 1;
+        ds.unionBySize(nodeRow, nodeCol);
+        stoneNodes[nodeRow] = 1;
+        stoneNodes[nodeCol] = 1;
+    }
+
+    int cnt = 0;
+    for(auto it : stoneNodes) {
+        if(ds.findUPar(it.first) == it.first) cnt++;
+    }
+    return n - cnt;
 }
 
 
